@@ -1,7 +1,7 @@
 #!/bin/bash
 # Builds GDOT00004 from this checkout on ARM64 or x86-64 Linux. See README.md next to this file.
 # These are the steps that produced 00.17, merged into one script for a clean container.
-# Usage: build.sh DEMO.pck
+# Usage: [JOBS=n] build.sh DEMO.pck
 set -euo pipefail
 DEMO="$(realpath "$1")"
 LOADER="$(cd "$(dirname "$0")/../.." && pwd)"
@@ -48,11 +48,11 @@ meson setup build-orbis --cross-file $C/orbis.ini -Dplatforms=orbis -Dvulkan-dri
  -Dzlib=enabled -Dshader-cache=enabled -Dforce_fallback_for=zlib -Dradv-build-id=$( (git rev-parse HEAD; git diff HEAD) | sha256sum | cut -c1-40) \
  -Ddefault_library=static -Dzstd=disabled -Dvalgrind=disabled -Dlmsensors=disabled -Dlibunwind=disabled >~/log/mesa-setup.log 2>&1 || { tail -30 ~/log/mesa-setup.log; exit 1; }
 tail -5 ~/log/mesa-setup.log; grep -cE ': NO' ~/log/mesa-setup.log
-ninja -C build-orbis src/amd/vulkan/libvulkan_radeon.a subprojects/zlib-1.3.1/libz.a
+ninja -C build-orbis -j"${JOBS:-$(nproc)}" src/amd/vulkan/libvulkan_radeon.a subprojects/zlib-1.3.1/libz.a
 
 echo "== Godot"
 cd $R/godot-4.3
-scons platform=ps4 ps4_app=loader target=template_debug debug_symbols=no optimize=size lto=none -j"$(nproc)"
+scons platform=ps4 ps4_app=loader target=template_debug debug_symbols=no optimize=size lto=none -j"${JOBS:-$(nproc)}"
 
 echo "== package"
 O=$R/native-output; mkdir -p $O; cd $O

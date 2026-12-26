@@ -1,6 +1,6 @@
 # Building the four-controller loader in a container
 
-Needs about 6 GB of disk. Built on an Apple M1 with Podman (ARM64 Linux container).
+Needs about 6 GB of disk. Works on ARM64 and x86-64 Linux.
 
 ```sh
 # Fallback demo, exported with the stock Godot 4.3 editor on the host
@@ -18,5 +18,5 @@ To ship a game as its own application, run the last step again with its PCK:
 python3 port/engine/package_diagnostic.py --flat --demo-pck Game.pck --title-id GAME00001 --title "My Game"
 ```
 
-`build.sh` merges the steps that produced 00.17. It expects an empty `/root` volume and has not
-been run end to end as one script yet.
+`build.sh` expects an empty `/root` volume. It has been run end to end on x86-64 Ubuntu 24.04 in 17 minutes with
+`JOBS=6`. The same steps, run one by one, also worked on ARM64.
