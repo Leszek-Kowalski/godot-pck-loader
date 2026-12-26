@@ -75,7 +75,7 @@ func _ready() -> void:
 	status.add_theme_font_size_override("font_size", 26)
 	canvas.add_child(status)
 	_update_status()
-	print("PS4 DS4 DEMO 00.16 FALLBACK READY: standard Godot input, camera/cube movement, Cross launches ball. No automatic quit.")
+	print("PS4 DS4 DEMO 00.17 FALLBACK READY: standard Godot input, camera/cube movement, Cross launches ball. No automatic quit.")
 
 func _add_mesh(parent: Node3D, mesh: Mesh, color: Color) -> MeshInstance3D:
 	var instance := MeshInstance3D.new()
@@ -134,4 +134,4 @@ func _process(delta: float) -> void:
 		print("3D DEMO: seconds=", int(elapsed), " fps=", Engine.get_frames_per_second(), " contacts=", contacts, " ball_y=", ball.position.y)
 
 func _update_status() -> void:
-	status.text = "GODOT PS4 PCK LOADER 00.16 — FALLBACK DEMO\nPack: %s\nFPS: %d   Runtime: %ds   Floor contacts: %d\nPads: %d   Button events: %d   Last button: %s\nLeft stick: camera   Right stick: cube\nCross: launch ball   Circle: toggle spin   Square: reset ball\nL2: %.2f   R2: %.2f   No automatic quit. TV fallback. Load PSVR demo pack for headset mode." % [OS.get_environment("GODOT_PS4_PACK_STATUS"), Engine.get_frames_per_second(), int(elapsed), contacts, Input.get_connected_joypads().size(), buttons_received, last_button, Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)]
+	status.text = "GODOT PS4 PCK LOADER 00.17 — FALLBACK DEMO\nPack: %s\nFPS: %d   Runtime: %ds   Floor contacts: %d\nPads: %d   Button events: %d   Last button: %s\nLeft stick: camera   Right stick: cube\nCross: launch ball   Circle: toggle spin   Square: reset ball\nL2: %.2f   R2: %.2f   No automatic quit. TV fallback. Load PSVR demo pack for headset mode." % [OS.get_environment("GODOT_PS4_PACK_STATUS"), Engine.get_frames_per_second(), int(elapsed), contacts, Input.get_connected_joypads().size(), buttons_received, last_button, Input.get_joy_axis(0, JOY_AXIS_TRIGGER_LEFT), Input.get_joy_axis(0, JOY_AXIS_TRIGGER_RIGHT)]

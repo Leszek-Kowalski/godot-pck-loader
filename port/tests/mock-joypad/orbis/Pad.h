@@ -1,0 +1,24 @@
+#pragma once
+#include "console.h"
+inline int scePadInit() { return 0; }
+inline int scePadOpen(int32_t user, int, int, void *) {
+	for (auto &h : console().handles) {
+		if (h.second == user) {
+			return -2; // Already open, as on the console.
+		}
+	}
+	console().handles[console().next_handle] = user;
+	return console().next_handle++;
+}
+inline int scePadClose(int handle) { return console().handles.erase(handle) ? 0 : -1; }
+inline int scePadReadState(int handle, OrbisPadData *data) {
+	const FakePad &pad = console().pads[console().handles.at(handle)];
+	if (pad.fail_read) {
+		return -3;
+	}
+	data->connected = pad.connected;
+	data->buttons = pad.buttons;
+	data->leftStick.x = pad.left_x;
+	data->leftStick.y = data->rightStick.x = data->rightStick.y = 128;
+	return 0;
+}

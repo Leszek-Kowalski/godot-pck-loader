@@ -6,8 +6,8 @@
 #include <orbis/Pad.h>
 #include <orbis/UserService.h>
 
-static constexpr int DEVICE_ID = 0;
 static constexpr const char *PAD_GUID = "5053344e41544956454453340000000000";
+static_assert(ORBIS_USER_SERVICE_MAX_LOGIN_USERS == PS4_MAX_PADS, "Unexpected login list size");
 static_assert(sizeof(OrbisPadData) == 120, "Unexpected native Pad ABI");
 static_assert(sizeof(PS4_PAD_BUTTON_MASKS) / sizeof(uint32_t) == static_cast<size_t>(JoyButton::SDL_MAX), "Button map size mismatch");
 
@@ -22,79 +22,116 @@ void JoypadPS4::initialize() {
 			"leftshoulder:b9,rightshoulder:b10,dpup:b11,dpdown:b12,dpleft:b13,dpright:b14,"
 			"touchpad:b20,leftx:a0,lefty:a1,rightx:a2,righty:a3,lefttrigger:a4,righttrigger:a5,");
 	initialized = true;
-	print_line("PS4 native DS4 input initialized; waiting for initial user's controller.");
+	print_line("PS4 native DS4 input initialized; waiting for controllers of logged-in users.");
 }
 
-void JoypadPS4::disconnect() {
-	if (connected && Input::get_singleton()) {
-		Input::get_singleton()->joy_connection_changed(DEVICE_ID, false, "");
-		print_line("PS4 DS4 disconnected; input states released.");
+void JoypadPS4::disconnect(int p_device) {
+	Pad &pad = pads[p_device];
+	if (pad.connected && Input::get_singleton()) {
+		Input::get_singleton()->joy_connection_changed(p_device, false, "");
+		print_line(vformat("PS4 DS4 %d disconnected; input states released.", p_device));
 	}
-	connected = false;
+	pad.connected = false;
+}
+
+void JoypadPS4::close(int p_device) {
+	disconnect(p_device);
+	Pad &pad = pads[p_device];
+	if (pad.handle >= 0) {
+		scePadClose(pad.handle);
+	}
+	pad = Pad();
+}
+
+// Once a second: follow logins and logouts, then open pads that are still missing.
+void JoypadPS4::scan() {
+	int initial_user = PS4_NO_USER;
+	sceUserServiceGetInitialUser(&initial_user);
+	OrbisUserServiceLoginUserIdList list = { { PS4_NO_USER, PS4_NO_USER, PS4_NO_USER, PS4_NO_USER } };
+	const int rc = sceUserServiceGetLoginUserIdList(&list);
+	if (rc != 0) {
+		if (rc != last_list_error) {
+			WARN_PRINT(vformat("PS4 login list failed: %d; using the initial user only", rc));
+			last_list_error = rc;
+		}
+		// Keep pads that already work and fall back to the old single-user behavior.
+		slots.add(initial_user);
+	} else {
+		last_list_error = 0;
+		const uint32_t released = slots.update(initial_user, list.userId);
+		for (int i = 0; i < PS4_MAX_PADS; i++) {
+			if (released & (1u << i)) {
+				close(i);
+			}
+		}
+	}
+	for (int i = 0; i < PS4_MAX_PADS; i++) {
+		Pad &pad = pads[i];
+		if (slots.users[i] == PS4_NO_USER || pad.handle >= 0) {
+			continue;
+		}
+		const int handle = scePadOpen(slots.users[i], ORBIS_PAD_PORT_TYPE_STANDARD, 0, nullptr);
+		if (handle >= 0) {
+			pad.handle = handle;
+			pad.last_open_error = 0;
+		} else if (handle != pad.last_open_error) {
+			WARN_PRINT(vformat("PS4 DS4 %d open failed: %d", i, handle));
+			pad.last_open_error = handle;
+		}
+	}
+}
+
+void JoypadPS4::read(int p_device) {
+	Pad &pad = pads[p_device];
+	OrbisPadData data = {};
+	const int rc = scePadReadState(pad.handle, &data);
+	if (rc < 0) {
+		close(p_device);
+		WARN_PRINT(vformat("PS4 DS4 %d read failed: %d; retrying", p_device, rc));
+		return;
+	}
+	if (!data.connected) {
+		disconnect(p_device);
+		return;
+	}
+	Input *input = Input::get_singleton();
+	if (!pad.connected) {
+		input->joy_connection_changed(p_device, true, "Native DualShock 4", PAD_GUID);
+		pad.connected = true;
+		print_line(vformat("PS4 DS4 connected as Godot joypad %d.", p_device));
+	}
+	for (size_t i = 0; i < static_cast<size_t>(JoyButton::SDL_MAX); i++) {
+		if (PS4_PAD_BUTTON_MASKS[i]) {
+			input->joy_button(p_device, static_cast<JoyButton>(i), (data.buttons & PS4_PAD_BUTTON_MASKS[i]) != 0);
+		}
+	}
+	input->joy_axis(p_device, JoyAxis::LEFT_X, ps4_stick_axis(data.leftStick.x));
+	input->joy_axis(p_device, JoyAxis::LEFT_Y, ps4_stick_axis(data.leftStick.y));
+	input->joy_axis(p_device, JoyAxis::RIGHT_X, ps4_stick_axis(data.rightStick.x));
+	input->joy_axis(p_device, JoyAxis::RIGHT_Y, ps4_stick_axis(data.rightStick.y));
+	input->joy_axis(p_device, JoyAxis::TRIGGER_LEFT, ps4_trigger_axis(data.analogButtons.l2));
+	input->joy_axis(p_device, JoyAxis::TRIGGER_RIGHT, ps4_trigger_axis(data.analogButtons.r2));
 }
 
 void JoypadPS4::process() {
 	if (!initialized) {
 		return;
 	}
-	if (handle < 0) {
-		const uint64_t now = OS::get_singleton()->get_ticks_usec();
-		if (now < next_open_usec) {
-			return;
-		}
-		next_open_usec = now + 1000000;
-		int user = -1;
-		int rc = sceUserServiceGetInitialUser(&user);
-		if (rc == 0) {
-			rc = scePadOpen(user, ORBIS_PAD_PORT_TYPE_STANDARD, 0, nullptr);
-		}
-		if (rc < 0) {
-			if (rc != last_open_error) {
-				WARN_PRINT(vformat("PS4 DS4 user/open failed: %d", rc));
-				last_open_error = rc;
-			}
-			return;
-		}
-		handle = rc;
-		last_open_error = 0;
+	const uint64_t now = OS::get_singleton()->get_ticks_usec();
+	if (now >= next_scan_usec) {
+		next_scan_usec = now + 1000000;
+		scan();
 	}
-	OrbisPadData data = {};
-	const int rc = scePadReadState(handle, &data);
-	if (rc < 0) {
-		disconnect();
-		scePadClose(handle);
-		handle = -1;
-		WARN_PRINT(vformat("PS4 DS4 read failed: %d; retrying", rc));
-		return;
-	}
-	if (!data.connected) {
-		disconnect();
-		return;
-	}
-	Input *input = Input::get_singleton();
-	if (!connected) {
-		input->joy_connection_changed(DEVICE_ID, true, "Native DualShock 4", PAD_GUID);
-		connected = true;
-		print_line("PS4 DS4 connected as Godot joypad 0.");
-	}
-	for (size_t i = 0; i < static_cast<size_t>(JoyButton::SDL_MAX); i++) {
-		if (PS4_PAD_BUTTON_MASKS[i]) {
-			input->joy_button(DEVICE_ID, static_cast<JoyButton>(i), (data.buttons & PS4_PAD_BUTTON_MASKS[i]) != 0);
+	for (int i = 0; i < PS4_MAX_PADS; i++) {
+		if (pads[i].handle >= 0) {
+			read(i);
 		}
 	}
-	input->joy_axis(DEVICE_ID, JoyAxis::LEFT_X, ps4_stick_axis(data.leftStick.x));
-	input->joy_axis(DEVICE_ID, JoyAxis::LEFT_Y, ps4_stick_axis(data.leftStick.y));
-	input->joy_axis(DEVICE_ID, JoyAxis::RIGHT_X, ps4_stick_axis(data.rightStick.x));
-	input->joy_axis(DEVICE_ID, JoyAxis::RIGHT_Y, ps4_stick_axis(data.rightStick.y));
-	input->joy_axis(DEVICE_ID, JoyAxis::TRIGGER_LEFT, ps4_trigger_axis(data.analogButtons.l2));
-	input->joy_axis(DEVICE_ID, JoyAxis::TRIGGER_RIGHT, ps4_trigger_axis(data.analogButtons.r2));
 }
 
 void JoypadPS4::finish() {
-	disconnect();
-	if (handle >= 0) {
-		scePadClose(handle);
-		handle = -1;
+	for (int i = 0; i < PS4_MAX_PADS; i++) {
+		close(i);
 	}
 	initialized = false;
 }

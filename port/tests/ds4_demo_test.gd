@@ -45,7 +45,7 @@ func run_test() -> void:
 	assert(not scene.ball.sleeping)
 	assert(scene.ball.position.distance_to(Vector3(-2, 4, 0)) < 0.1)
 	scene._update_status()
-	assert("GODOT PS4 PCK LOADER 00.16" in scene.status.text and "FALLBACK DEMO" in scene.status.text)
+	assert("GODOT PS4 PCK LOADER 00.17" in scene.status.text and "FALLBACK DEMO" in scene.status.text)
 	assert("TV fallback. Load PSVR demo pack for headset mode." in scene.status.text)
 	assert("Button events: 3" in scene.status.text)
 	assert("Pack: Test unsupported pack: Godot 3.5.1" in scene.status.text)

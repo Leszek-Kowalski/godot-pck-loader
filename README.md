@@ -65,6 +65,21 @@ your own project from a plain `.pck` — on a stock engine, without rebuilding i
 The engine never knows your project exists: the pack is mounted through the normal
 `FileAccessPack` path, so `res://` behaves exactly as it does on desktop.
 
+## This fork: up to four DualShock 4 controllers
+
+Upstream 00.16 reads only the controller of the user who started the app. This fork opens one
+controller for every logged-in user, so Godot sees joypads 0 to 3.
+
+- The user who started the app is joypad 0. Everyone keeps their number until they log out.
+- Players can log in, log out and reconnect while the game runs.
+- The console ties each controller to its own user, so every player needs a profile. Local profiles
+  should be enough.
+- `package_diagnostic.py --flat` builds `GDOT00004` without the PSVR requirement. It installs next to
+  the original `GDOT00001`.
+- Building on ARM64 Linux in a container: [tools/container](tools/container/README.md).
+
+**Status:** builds, packages and passes host tests with a fake console. Not run on a real PS4 yet.
+
 ## Quick start
 
 **1 · Install the loader** — grab `Godot-GPU-Diagnostic-00.16.pkg` from
