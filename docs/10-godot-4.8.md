@@ -21,4 +21,4 @@ The app is `GDOT00048` and installs next to the 4.3 loader. It has separate fold
 
 The build is the same as before: [tools/container](../tools/container/README.md).
 
-**Status (28 December 2026):** starts and plays a game on a PS4 Pro with firmware 12.00. PSVR
+**Status (28 December 2026):** starts and plays a game on a PS4 Pro with firmware 12.00. PSVR code has never been run in this version.
