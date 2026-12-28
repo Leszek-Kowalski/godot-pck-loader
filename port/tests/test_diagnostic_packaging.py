@@ -28,7 +28,7 @@ with tempfile.TemporaryDirectory() as directory:
     else:
         raise AssertionError("Wrong icon dimensions accepted")
 assert packaging.PSVR_ATTRIBUTE == (1 << 14) | (1 << 26), "Package must advertise/require PSVR, matching the native prototype"
-assert packaging.FLAT_CONTENT_ID[7:16] == "GDOT00004", "Flat loader must not replace the headset loader"
+assert packaging.FLAT_CONTENT_ID[7:16] == "GDOT00048", "Flat loader must not replace the headset loader"
 assert len(packaging.FLAT_CONTENT_ID) == len(packaging.CONTENT_ID) == 36
 assert set(packaging.RUNTIME_MODULES) == {"libSceFios2.prx", "libc.prx"}
 with tempfile.TemporaryDirectory() as directory:

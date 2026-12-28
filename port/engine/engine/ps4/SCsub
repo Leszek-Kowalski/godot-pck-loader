@@ -9,7 +9,7 @@ program_env = env.Clone()
 if env["ps4_app"] == "opensaber":
     program_env.Append(CPPDEFINES=["PS4_STANDALONE_GAME"])
 # FSELF conversion requires .symtab; direct LLD also needs numeric -O levels.
-program_env["LINKFLAGS"] = ["-O2" if flag in ("-Os", "-Oz") else flag for flag in env["LINKFLAGS"] if flag != "-s"]
+program_env["LINKFLAGS"] = ["-O2" if flag in ("-Os", "-Oz", "$OPTIMIZELEVEL") else flag for flag in env["LINKFLAGS"] if flag != "-s"]
 sources = ["godot_ps4.cpp", "os_ps4.cpp", "audio_driver_ps4.cpp", "ip_ps4.cpp", "tls_ps4.cpp", "process_ps4.cpp", "joypad_ps4.cpp", "pack_ps4.cpp", env["ps4_crt"]] + env["ps4_extra_objects"]
 if env["vulkan"]:
     sources += ["display_server_ps4.cpp", "psvr/xr_interface_psvr.cpp"]

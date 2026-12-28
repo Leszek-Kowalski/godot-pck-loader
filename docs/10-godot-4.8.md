@@ -21,4 +21,4 @@ The app is `GDOT00048` and installs next to the 4.3 loader. It has separate fold
 
 The build is the same as before: [tools/container](../tools/container/README.md).
 
-**Status (28 December 2026):** not run on a console yet. PSVR code has never been run in this version.
+**Status (28 December 2026):** builds and passes the host tests, not run on a console yet. PSVR code has never been run in this version.

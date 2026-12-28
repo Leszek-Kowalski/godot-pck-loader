@@ -12,7 +12,7 @@ public:
     void clear(RenderingDevice *rd)
     {
         if (rd && atlas.is_valid() && rd->texture_is_valid(atlas))
-            rd->free(atlas);
+            rd->free_rid(atlas);
         atlas = RID();
         atlas_allowed = true;
     }

@@ -8,7 +8,7 @@ import tempfile
 source = (Path(__file__).resolve().parents[1] / 'engine/ps4/psvr/xr_interface_psvr.cpp').read_text()
 pose = source.split('bool pose_transform(', 1)[1].split('Transform3D scaled_pose(', 1)[0]
 update = source.split('void PSVRInterface::update_tracking()', 1)[1].split('void PSVRInterface::update_moves()', 1)[0]
-post = source.split('Vector<BlitToScreen> PSVRInterface::post_draw_viewport(', 1)[1].split('void PSVRInterface::end_frame()', 1)[0]
+post = source.split('Vector<RenderingServerTypes::BlitToScreen> PSVRInterface::post_draw_viewport(', 1)[1].split('void PSVRInterface::end_frame()', 1)[0]
 assert 'if (!render_pose.timestamp)' in post and 'if (!tracked)' not in post
 assert 'psvr_compositor_submit(nullptr' not in post, 'No intentional tracking-loss blackout'
 program = r'''

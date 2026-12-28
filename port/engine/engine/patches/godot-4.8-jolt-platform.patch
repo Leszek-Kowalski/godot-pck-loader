@@ -11,3 +11,16 @@ index 10362b3..0908033 100644
  	#define JPH_PLATFORM_BSD
  #elif defined(__APPLE__)
  	#include <TargetConditionals.h>
+diff --git a/thirdparty/jolt_physics/Jolt/Core/Semaphore.h b/thirdparty/jolt_physics/Jolt/Core/Semaphore.h
+index 492f8b2..e803bd5 100644
+--- a/thirdparty/jolt_physics/Jolt/Core/Semaphore.h
++++ b/thirdparty/jolt_physics/Jolt/Core/Semaphore.h
+@@ -10,7 +10,7 @@
+ JPH_SUPPRESS_WARNINGS_STD_BEGIN
+ #ifdef JPH_PLATFORM_WINDOWS
+ 	// We include windows.h in the cpp file, the semaphore itself is a void pointer
+-#elif defined(JPH_PLATFORM_LINUX) || defined(JPH_PLATFORM_ANDROID) || defined(JPH_PLATFORM_BSD) || defined(JPH_PLATFORM_WASM)
++#elif defined(JPH_PLATFORM_LINUX) || defined(JPH_PLATFORM_ANDROID) || (defined(JPH_PLATFORM_BSD) && !defined(PS4_ENABLED)) || defined(JPH_PLATFORM_WASM)
+ 	#include <semaphore.h>
+ 	#define JPH_USE_PTHREADS
+ #elif defined(JPH_PLATFORM_MACOS) || defined(JPH_PLATFORM_IOS)
