@@ -17,7 +17,7 @@ static void write(const fs::path &path, const std::string &text) {
 	assert(output.good());
 }
 
-static std::string header(uint32_t major = 4, uint32_t minor = 3, uint32_t flags = 2) {
+static std::string header(uint32_t major = 4, uint32_t minor = 8, uint32_t flags = 2) {
 	std::string bytes(140, '\0');
 	auto word = [&](size_t offset, uint32_t value) {
 		for (int i = 0; i < 4; ++i) bytes[offset + i] = char(value >> (i * 8));
@@ -25,6 +25,15 @@ static std::string header(uint32_t major = 4, uint32_t minor = 3, uint32_t flags
 	word(0, 0x43504447); word(4, 2); word(8, major); word(12, minor);
 	word(20, flags); word(24, 140); word(96, 1);
 	return bytes; // Synthetic header/index placeholder, not a runnable game.
+}
+
+static std::string new_header(uint32_t version, uint32_t index = 112) {
+	std::string bytes = header();
+	bytes[4] = char(version);
+	bytes[96] = 0; // Reserved since v3.
+	bytes[24] = 112;
+	bytes[32] = char(index);
+	return bytes;
 }
 
 int main(int argc, char **argv) {
@@ -55,7 +64,7 @@ int main(int argc, char **argv) {
 		write(config, text); fallback();
 	}
 	write(config, relative);
-	for (const auto &contents : {std::string(), std::string("GDPC"), std::string(140, 'x'), header(5), header(4, 4), header(3), header(4, 3, 1), header(4, 3, 4), header().substr(0, 100)}) {
+	for (const auto &contents : {std::string(), std::string("GDPC"), std::string(140, 'x'), header(5), header(4, 9), header(3), header(4, 8, 1), header(4, 8, 4), new_header(5), new_header(4, 0), new_header(4, 139), header().substr(0, 100)}) {
 		write(pack, contents); fallback();
 	}
 	for (size_t offset : {4, 24, 96}) {
@@ -66,7 +75,9 @@ int main(int argc, char **argv) {
 	legacy[4] = 1; legacy[16] = 1;
 	write(pack, legacy); fallback();
 	assert(select().message.find("Godot 3.5.1, PCK v1") != std::string::npos);
-	write(pack, header(4, 2)); assert(select().external);
+	for (const auto &contents : {header(4, 3), new_header(3), new_header(4)}) {
+		write(pack, contents); assert(select().external);
+	}
 	write(pack, header());
 	fs::rename(pack, games / "real.pck");
 	fs::create_symlink(games / "real.pck", pack); fallback(); fs::remove(pack);

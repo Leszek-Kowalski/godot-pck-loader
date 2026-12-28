@@ -18,6 +18,8 @@ your own project from a plain `.pck` — on a stock engine, without rebuilding i
 
 ![PS Move tracking in the headset: slot 0 is the left wand, slot 1 the right](docs/assets/move-tracking.png)
 
+> **This branch is the Godot 4.8 version.** What differs from 4.3: [docs/10-godot-4.8.md](docs/10-godot-4.8.md).
+
 > **What this is.** A platform layer (`platform/ps4/`) bolted onto a pinned Godot 4.3-stable tree,
 > a PSVR stack written against the Orbis libraries, and a loader app (`GDOT00001`) that boots the
 > engine and then runs whichever Godot 4.x pack `/data/godot-games/launch.txt` names.

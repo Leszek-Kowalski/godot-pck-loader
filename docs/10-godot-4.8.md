@@ -1,0 +1,24 @@
+# 10 · Godot 4.8
+
+This branch builds the loader from Godot **4.8-stable** (`6b1d992`). The older documents describe the
+4.3 port; the platform layer works the same way, and only the differences are listed here.
+
+| Area | What changed in the engine | What changed here |
+|---|---|---|
+| Display server | Enums moved to `DisplayServerEnums`, headers to `servers/display/`, a parent window argument | `display_server_ps4.*` |
+| OS | `get_user_data_dir()` takes the directory from the project | `os_ps4.h` |
+| Input | More buttons in `JoyButton`, `JoypadFeatures` tells the game what a pad can do | `joypad_ps4.*` reports vibration |
+| Audio | `AudioDriver` has its own header | `audio_driver_ps4.h` |
+| XR | Camera projections and offsets, `RenderingServerTypes::BlitToScreen` | `psvr/xr_interface_psvr.*`, compiled only |
+| Packs | Format 4 with the file index at the end | `pack_ps4.cpp` accepts Godot 4.0-4.8 and formats 2 to 4 |
+| Physics | Jolt is part of the engine and refuses unknown platforms | `godot-4.8-jolt-platform.patch` |
+
+The app is `GDOT00048` and installs next to the 4.3 loader. It has separate folders:
+
+- `/data/godot-4.8-games/launch.txt` names the pack to run,
+- `/data/godot-4.8-userdata/boot.log` tells which pack was chosen and how far the start got,
+- `/data/godot-4.8-userdata/<game>/logs/godot.log` is the engine log.
+
+The build is the same as before: [tools/container](../tools/container/README.md).
+
+**Status (28 December 2026):** not run on a console yet. PSVR code has never been run in this version.

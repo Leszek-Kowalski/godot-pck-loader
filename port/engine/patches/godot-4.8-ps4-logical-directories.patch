@@ -1,8 +1,8 @@
 diff --git a/drivers/unix/dir_access_unix.cpp b/drivers/unix/dir_access_unix.cpp
-index a420882..ae24570 100644
+index f1ee07c..1459ed1 100644
 --- a/drivers/unix/dir_access_unix.cpp
 +++ b/drivers/unix/dir_access_unix.cpp
-@@ -333,11 +333,23 @@ Error DirAccessUnix::make_dir(String p_dir) {
+@@ -340,11 +340,23 @@ Error DirAccessUnix::make_dir(String p_dir) {
  	return ERR_CANT_CREATE;
  }
  
@@ -26,7 +26,7 @@ index a420882..ae24570 100644
  	// prev_dir is the directory we are changing out of
  	String prev_dir;
  	char real_current_dir_name[2048];
-@@ -376,6 +388,7 @@ Error DirAccessUnix::change_dir(String p_dir) {
+@@ -383,6 +395,7 @@ Error DirAccessUnix::change_dir(String p_dir) {
  	current_dir = try_dir;
  	ERR_FAIL_COND_V(chdir(prev_dir.utf8().get_data()) != 0, ERR_BUG);
  	return OK;
@@ -34,7 +34,7 @@ index a420882..ae24570 100644
  }
  
  String DirAccessUnix::get_current_dir(bool p_include_drive) const {
-@@ -517,6 +530,9 @@ DirAccessUnix::DirAccessUnix() {
+@@ -734,6 +747,9 @@ DirAccessUnix::DirAccessUnix() {
  
  	/* determine drive count */
  
@@ -44,11 +44,11 @@ index a420882..ae24570 100644
  	// set current directory to an absolute path of the current directory
  	char real_current_dir_name[2048];
  	ERR_FAIL_NULL(getcwd(real_current_dir_name, 2048));
-@@ -525,6 +541,7 @@ DirAccessUnix::DirAccessUnix() {
+@@ -743,6 +759,7 @@ DirAccessUnix::DirAccessUnix() {
  	}
  
  	change_dir(current_dir);
 +#endif
  }
  
- DirAccessUnix::~DirAccessUnix() {
+ DirAccessUnix::RemoveNotificationFunc DirAccessUnix::remove_notification_func = nullptr;

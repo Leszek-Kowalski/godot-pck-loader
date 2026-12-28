@@ -8,7 +8,7 @@
 #include <stdlib.h>
 #include "main/main.h"
 #include "core/os/main_loop.h"
-#include "servers/display_server.h"
+#include "servers/display/display_server.h"
 #ifdef VULKAN_ENABLED
 #include "display_server_ps4.h"
 #endif

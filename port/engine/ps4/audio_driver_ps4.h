@@ -5,7 +5,7 @@
 #include "core/os/mutex.h"
 #include "core/os/thread.h"
 #include "core/templates/safe_refcount.h"
-#include "servers/audio_server.h"
+#include "servers/audio/audio_driver.h"
 
 class AudioDriverPS4 : public AudioDriver {
 	static constexpr int FRAMES = 256;

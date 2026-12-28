@@ -1,8 +1,8 @@
 diff --git a/thirdparty/volk/volk.c b/thirdparty/volk/volk.c
-index b0bc01b..73a75fc 100644
+index e495939..68c14e1 100644
 --- a/thirdparty/volk/volk.c
 +++ b/thirdparty/volk/volk.c
-@@ -70,7 +70,11 @@ static PFN_vkVoidFunction nullProcAddrStub(void* context, const char* name)
+@@ -83,7 +83,11 @@ static PFN_vkVoidFunction nullProcAddrStub(void* context, const char* name)
  
  VkResult volkInitialize(void)
  {

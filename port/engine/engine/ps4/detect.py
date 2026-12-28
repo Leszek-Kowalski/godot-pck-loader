@@ -32,6 +32,8 @@ def get_flags():
         "builtin_pcre2_with_jit": False,
         "module_raycast_enabled": False,
         "module_openxr_enabled": False,
+        "accesskit": False,
+        "sdl": False,
     }
 
 

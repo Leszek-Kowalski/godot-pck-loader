@@ -1,7 +1,7 @@
 """Package the already-built native diagnostic; run on the build host, not from PS4.
 
   python3 package_diagnostic.py                     headset loader GDOT00001 (needs a Termux host)
-  python3 package_diagnostic.py --flat --demo-pck X flat-screen loader GDOT00004 for TV games
+  python3 package_diagnostic.py --flat --demo-pck X flat-screen loader GDOT00048 for TV games
 """
 from pathlib import Path
 import argparse
@@ -13,13 +13,14 @@ import struct
 import subprocess
 import sys
 
-VERSION = "00.18"
+VERSION = "01.00"
+GODOT = "godot-4.8"
 # Match the working native prototype: supports PSVR (bit 14), requires PSVR (bit 26).
 PSVR_ATTRIBUTE = 0x04004000
 CONTENT_ID = "IV0000-GDOT00001_00-GODOTPS4GPU00001"
 # The flat variant neither supports nor requires a headset, so it starts on any console.
-# It has its own title ID and can be installed next to GDOT00001.
-FLAT_CONTENT_ID = "IV0000-GDOT00004_00-GODOTPS4GPU4PADS"
+# It has its own title ID and can be installed next to GDOT00001 and the Godot 4.3 GDOT00004.
+FLAT_CONTENT_ID = "IV0000-GDOT00048_00-GODOTPS4GPU4PADS"
 RUNTIME_MODULES = ("libSceFios2.prx", "libc.prx")
 
 
@@ -51,7 +52,7 @@ def main(flat: bool = False, demo_pck: Path | None = None, title_id: str | None 
         content_id = content_id[:7] + title_id + content_id[16:]
     title_id = content_id[7:16]
     attribute = 0 if flat else PSVR_ATTRIBUTE
-    title = title or ("Godot PS4 PCK Loader (4 pads)" if flat else "Godot PS4 PCK Loader")
+    title = title or ("Godot 4.8 PCK Loader (4 pads)" if flat else "Godot PS4 PCK Loader")
     home = Path.home()
     engine = Path(__file__).resolve().parent
     research = home / "ps4-godot-port-research"
@@ -59,19 +60,19 @@ def main(flat: bool = False, demo_pck: Path | None = None, title_id: str | None 
     sdk = home / "ps4-tools/OpenOrbis/PS4Toolchain"
     dotnet = find_tool(Path(sys.executable).parent / "dotnet", "dotnet")
     pkgtool = str(home / "ps4-tools/pkgtool/PkgTool.Core.dll")
-    elf = research / "godot-4.3/bin/godot.ps4.template_debug.x86_64.elf"
+    elf = research / GODOT / "bin/godot.ps4.template_debug.x86_64.elf"
     if b"Open Saber bundled game (OSAB00001)" in elf.read_bytes():
         raise ValueError("Rebuild ps4_app=loader before packaging GDOT00001; current ELF is standalone Open Saber")
     for executable in (elf, research / "native-output/godot.oelf"):
         subprocess.run([sys.executable, str(engine.parent / "tests/check_ps4_elf.py"), str(executable)], check=True)
-    subprocess.run([sys.executable, str(engine.parent / "tests/check_ps4_loader_layout.py"), str(research / "godot-4.3/bin/godot.ps4.template_debug.x86_64.elf"), str(research / "native-output/godot.oelf"), str(research / "native-output/eboot.bin")], check=True)
+    subprocess.run([sys.executable, str(engine.parent / "tests/check_ps4_loader_layout.py"), str(research / GODOT / "bin/godot.ps4.template_debug.x86_64.elf"), str(research / "native-output/godot.oelf"), str(research / "native-output/eboot.bin")], check=True)
     # Export the canonical demo here so scene changes cannot ship in a stale PCK.
     if demo_pck:
         (research / "export").mkdir(exist_ok=True)
         shutil.copyfile(demo_pck, research / "export/GPU-Diagnostic.pck")
     else:
         shutil.copytree(engine.parent / "demo-3d", research / "demo-3d", dirs_exist_ok=True, ignore=shutil.ignore_patterns(".godot"))
-        subprocess.run(["proot-distro", "login", "debian", "--bind", str(research) + ":/work", "--", "/work/godot-host/Godot_v4.3-stable_linux.arm64", "--headless", "--path", "/work/demo-3d", "--export-pack", "Resource pack", "/work/export/GPU-Diagnostic.pck"], check=True)
+        subprocess.run(["proot-distro", "login", "debian", "--bind", str(research) + ":/work", "--", "/work/godot-host/Godot_v4.8-stable_linux.arm64", "--headless", "--path", "/work/demo-3d", "--export-pack", "Resource pack", "/work/export/GPU-Diagnostic.pck"], check=True)
     check_icon(engine / "assets/icon0.png", (512, 512))
     check_icon(engine / "assets/save_data.png", (228, 128))
     for name in ("sce_sys", "licenses"):
@@ -82,8 +83,8 @@ def main(flat: bool = False, demo_pck: Path | None = None, title_id: str | None 
     for name in ("icon0.png", "save_data.png"):
         shutil.copyfile(engine / "assets" / name, output / "sce_sys" / name)
     notices = {
-        research / "godot-4.3/LICENSE.txt": "Godot-LICENSE.txt",
-        research / "godot-4.3/COPYRIGHT.txt": "Godot-COPYRIGHT.txt",
+        research / GODOT / "LICENSE.txt": "Godot-LICENSE.txt",
+        research / GODOT / "COPYRIGHT.txt": "Godot-COPYRIGHT.txt",
         research / "orbis-compat/LICENSE": "Orbis-Compat-LICENSE.txt",
         research / "orbis-compat/LICENSING.md": "Orbis-Compat-LICENSING.md",
         research / "mesa-ps4/docs/license.rst": "Mesa-license.rst",
@@ -126,8 +127,8 @@ def main(flat: bool = False, demo_pck: Path | None = None, title_id: str | None 
 
 if __name__ == "__main__":
     parser = argparse.ArgumentParser()
-    parser.add_argument("--flat", action="store_true", help="GDOT00004: no PSVR support or requirement")
-    parser.add_argument("--demo-pck", type=Path, help="fallback demo exported beforehand with Godot 4.3")
+    parser.add_argument("--flat", action="store_true", help="GDOT00048: no PSVR support or requirement")
+    parser.add_argument("--demo-pck", type=Path, help="fallback demo exported beforehand with Godot 4.8")
     parser.add_argument("--title-id", help="separate application, e.g. a game shipped as the bundled pack")
     parser.add_argument("--title", help="name shown on the console")
     main(**vars(parser.parse_args()))

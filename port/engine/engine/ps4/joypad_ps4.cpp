@@ -9,7 +9,8 @@
 static constexpr const char *PAD_GUID = "5053344e41544956454453340000000000";
 static_assert(ORBIS_USER_SERVICE_MAX_LOGIN_USERS == PS4_MAX_PADS, "Unexpected login list size");
 static_assert(sizeof(OrbisPadData) == 120, "Unexpected native Pad ABI");
-static_assert(sizeof(PS4_PAD_BUTTON_MASKS) / sizeof(uint32_t) == static_cast<size_t>(JoyButton::SDL_MAX), "Button map size mismatch");
+static constexpr size_t PS4_PAD_BUTTON_COUNT = sizeof(PS4_PAD_BUTTON_MASKS) / sizeof(uint32_t);
+static_assert(PS4_PAD_BUTTON_COUNT <= static_cast<size_t>(JoyButton::SDL_MAX), "Button map size mismatch");
 
 void JoypadPS4::initialize() {
 	int rc = sceUserServiceInitialize(nullptr);
@@ -102,10 +103,11 @@ void JoypadPS4::read(int p_device) {
 	Input *input = Input::get_singleton();
 	if (!pad.connected) {
 		input->joy_connection_changed(p_device, true, "Native DualShock 4", PAD_GUID);
+		input->set_joy_features(p_device, &features);
 		pad.connected = true;
 		print_line(vformat("PS4 DS4 connected as Godot joypad %d.", p_device));
 	}
-	for (size_t i = 0; i < static_cast<size_t>(JoyButton::SDL_MAX); i++) {
+	for (size_t i = 0; i < PS4_PAD_BUTTON_COUNT; i++) {
 		if (PS4_PAD_BUTTON_MASKS[i]) {
 			input->joy_button(p_device, static_cast<JoyButton>(i), (data.buttons & PS4_PAD_BUTTON_MASKS[i]) != 0);
 		}

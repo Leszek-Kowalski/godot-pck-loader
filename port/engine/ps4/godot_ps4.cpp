@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: MIT
 #include "os_ps4.h"
 #include "pack_ps4.h"
+#include "core/profiling/profiling.h"
 #include "main/main.h"
 #ifdef VULKAN_ENABLED
 #include "psvr/xr_interface_psvr.h"
@@ -17,7 +18,8 @@
 
 int main(int argc, char **argv) {
 	if ((mkdir("/data/opensaber", 0700) != 0 && errno != EEXIST) ||
-			(mkdir("/data/opensaber/godot", 0755) != 0 && errno != EEXIST)) {
+			(mkdir("/data/opensaber/godot", 0755) != 0 && errno != EEXIST) ||
+			(mkdir("/data/godot-4.8-userdata", 0755) != 0 && errno != EEXIST)) {
 		perror("Cannot create Godot diagnostics directory");
 		return EXIT_FAILURE;
 	}
@@ -31,7 +33,7 @@ int main(int argc, char **argv) {
 #ifdef PS4_STANDALONE_GAME
 	FILE *boot = fopen("/data/opensaber/godot/opensaber-boot.log", "a");
 #else
-	FILE *boot = fopen("/data/opensaber/godot/boot.log", "a");
+	FILE *boot = fopen("/data/godot-4.8-userdata/boot.log", "a");
 #endif
 	if (!boot) {
 		perror("Cannot open Godot bootstrap log");
@@ -56,7 +58,7 @@ int main(int argc, char **argv) {
 	}
 #else
 	if (!explicit_pack) {
-		selected = ps4_select_pack("/data/godot-games", "/data/godot-userdata");
+		selected = ps4_select_pack("/data/godot-4.8-games", "/data/godot-4.8-userdata");
 	}
 #endif
 	char pack_option[] = "--main-pack";
@@ -77,6 +79,7 @@ int main(int argc, char **argv) {
 		fflush(boot);
 	}
 #endif
+	godot_init_profiler();
 	OS_PS4 os(String::utf8(selected.user_dir.c_str()));
 	const char *executable = argc > 0 && argv && argv[0] ? argv[0] : "/app0/eboot.bin";
 	Error err = Main::setup(executable, (int)arguments.size(), arguments.data());
@@ -110,5 +113,6 @@ int main(int argc, char **argv) {
 	Main::cleanup();
 	fprintf(boot, "Shutdown, exit=%d\n", os.get_exit_code());
 	fclose(boot);
+	godot_cleanup_profiler();
 	return os.get_exit_code();
 }

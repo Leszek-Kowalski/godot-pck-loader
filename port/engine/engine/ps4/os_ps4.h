@@ -35,7 +35,7 @@ public:
 	String get_name() const override { return "PS4"; }
 	String get_identifier() const override { return "ps4"; }
 	String get_executable_path() const override { return "/app0/eboot.bin"; }
-	String get_user_data_dir() const override { return user_data_dir; }
+	String get_user_data_dir(const String &) const override { return user_data_dir; }
 	MainLoop *get_main_loop() const override { return main_loop; }
 	void run();
 };

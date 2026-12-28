@@ -2,11 +2,16 @@
 #ifndef JOYPAD_PS4_H
 #define JOYPAD_PS4_H
 
+#include "core/input/input.h"
 #include "pad_slots_ps4.h"
 #include "rumble_ps4.h"
 
 // One DualShock 4 per logged-in user, up to four. Godot device = slot.
 class JoypadPS4 {
+	struct Features : public Input::JoypadFeatures {
+		bool has_joy_vibration() const override { return true; }
+	};
+	Features features;
 	struct Pad {
 		int handle = -1;
 		int last_open_error = 0;

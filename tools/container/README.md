@@ -3,14 +3,14 @@
 Needs about 6 GB of disk. Works on ARM64 and x86-64 Linux.
 
 ```sh
-# Fallback demo, exported with the stock Godot 4.3 editor on the host
+# Fallback demo, exported with the stock Godot 4.8 editor on the host
 godot --headless --path port/demo-3d --export-pack "Resource pack" "$PWD/builds/demo.pck"
 
 podman build -t ps4build tools/container
 podman run --rm -v ps4home:/root -v "$PWD":/loader ps4build bash /loader/tools/container/build.sh /loader/builds/demo.pck
 ```
 
-The package lands in `builds/<version>/GDOT00004-<version>.pkg`.
+The package lands in `builds/<version>/GDOT00048-<version>.pkg`.
 
 To ship a game as its own application, run the last step again with its PCK:
 

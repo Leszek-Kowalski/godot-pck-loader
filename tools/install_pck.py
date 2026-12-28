@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""Exported Godot PCK -> PS4 console, through the installed GDOT00001 PCK loader.
+"""Exported Godot PCK -> PS4 console, through the installed GDOT00048 PCK loader.
 
 Dry run by default: prints exactly what it would send, including the selector that would be
 overwritten. Pass --apply to write. Nothing else on the console is touched: one PCK file plus
-/data/godot-games/launch.txt.
+/data/godot-4.8-games/launch.txt.
 
     python3 tools/install_pck.py --pck YourGame.pck --name YourGame
     python3 tools/install_pck.py --pck YourGame.pck --name YourGame --apply
@@ -20,9 +20,9 @@ import sys
 from io import BytesIO
 from pathlib import Path
 
-GAMES_ROOT = "/data/godot-games"
+GAMES_ROOT = "/data/godot-4.8-games"
 PCK_MAGIC = b"GDPC"
-PCK_VERSION = 2
+PCK_VERSIONS = (2, 3, 4)
 UNSAFE = b"\\:"
 
 
@@ -34,11 +34,11 @@ def check_pck(path: Path) -> bytes:
     if data[:4] != PCK_MAGIC:
         raise SystemExit("Not a Godot PCK (magic != GDPC). Export PCK/ZIP, not a zip.")
     version, major, minor = (int.from_bytes(data[i:i + 4], "little") for i in (4, 8, 12))
-    if version != PCK_VERSION:
+    if version not in PCK_VERSIONS:
         hint = " (a Godot 3 pack)" if version == 1 else ""
-        raise SystemExit(f"PCK format {version}{hint}; the PS4 engine reads v2 only.")
-    if major != 4 or minor > 3:
-        raise SystemExit(f"PCK is Godot {major}.{minor}; the PS4 engine is Godot 4.3 (minor <= 3).")
+        raise SystemExit(f"PCK format {version}{hint}; the PS4 engine reads v2 to v4.")
+    if major != 4 or minor > 8:
+        raise SystemExit(f"PCK is Godot {major}.{minor}; the PS4 engine is Godot 4.8 (minor <= 8).")
     if int.from_bytes(data[20:24], "little") & ~2:
         raise SystemExit("Encrypted or unsupported PCK flags; export without encryption.")
     return data
@@ -66,7 +66,7 @@ def connect(host: str, port: int) -> ftplib.FTP:
 def main() -> int:
     parser = argparse.ArgumentParser()
     parser.add_argument("--pck", type=Path, required=True)
-    parser.add_argument("--name", help="folder under /data/godot-games (default: PCK stem)")
+    parser.add_argument("--name", help="folder under /data/godot-4.8-games (default: PCK stem)")
     parser.add_argument("--apply", action="store_true")
     parser.add_argument("--host", default=os.environ.get("CONSOLE_IP"))
     parser.add_argument("--port", type=int, default=2121)
@@ -114,7 +114,7 @@ def main() -> int:
     finally:
         verify.quit()
     print("readback verified: pck sha256 + launch.txt match")
-    print("next: launch GDOT00001, then read /data/opensaber/godot/boot.log over FTP")
+    print("next: launch GDOT00048, then read /data/opensaber/godot/boot.log over FTP")
     return 0
 
 

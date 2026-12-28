@@ -1,6 +1,6 @@
 #!/bin/bash
-# Builds GDOT00004 from this checkout on ARM64 or x86-64 Linux. See README.md next to this file.
-# These are the steps that produced 00.18, merged into one script for a clean container.
+# Builds GDOT00048 from this checkout on ARM64 or x86-64 Linux. See README.md next to this file.
+# These are the steps that produced 01.00, merged into one script for a clean container.
 # Usage: [JOBS=n] build.sh DEMO.pck
 set -euo pipefail
 DEMO="$(realpath "$1")"
@@ -15,7 +15,7 @@ get() { mkdir -p $2; cd $2; git init -q; git remote add origin $1 2>/dev/null ||
 get https://github.com/orbis-ports/mesa-ps4 mesa-ps4 1a59cc147b54e3970814b37313e2f27357672e9d &
 get https://github.com/orbis-ports/orbis-compat orbis-compat 6922a7b6f4291a28edd239f1a4db50ed7aa00359 &
 get https://github.com/orbis-ports/orbis-porting-kit orbis-porting-kit 213b0c38ff25ea7ca402c8844a6494086d0f1cae &
-get https://github.com/godotengine/godot godot-4.3 77dcf97d82cbfe4e4615475fa52ca03da645dbd8 &
+get https://github.com/godotengine/godot godot-4.8 6b1d9928daae3867beddb1110a99468b4b09cf34 &
 (cd ~/ps4-tools; for r in create-fself create-gp4 LibOrbisPkg; do git clone -q --depth 1 https://github.com/OpenOrbis/$r && echo "ok $r"; done) &
 (curl -sSL https://github.com/OpenOrbis/OpenOrbis-PS4-Toolchain/releases/download/v0.5.4/toolchain-llvm-18.tar.gz | tar xz -C ~/ps4-tools/OpenOrbis && echo ok sdk) &
 wait
@@ -23,7 +23,7 @@ mv ~/ps4-tools/OpenOrbis/OpenOrbis/PS4Toolchain ~/ps4-tools/OpenOrbis/
 
 echo "== patches"
 cd $R/orbis-compat && git apply $E/patches/orbis-compat-termux-host.patch
-cd $R/godot-4.3 && git apply $E/patches/godot-4.3-*.patch && ln -sfn $E/ps4 platform/ps4
+cd $R/godot-4.8 && git apply $E/patches/godot-4.8-*.patch && ln -sfn $E/ps4 platform/ps4
 cd $R/mesa-ps4 && git apply $E/patches/mesa-psvr-shared-display.patch $E/patches/mesa-orbis-command-staging.patch
 cp $E/mesa/psvr_display.h $E/mesa/psvr_display.inc src/vulkan/wsi/
 cd ~/ps4-tools/create-fself && git apply $E/patches/create-fself-bss-boundary.patch
@@ -51,10 +51,10 @@ tail -5 ~/log/mesa-setup.log; grep -cE ': NO' ~/log/mesa-setup.log
 ninja -C build-orbis -j"${JOBS:-$(nproc)}" src/amd/vulkan/libvulkan_radeon.a subprojects/zlib-1.3.1/libz.a
 
 echo "== Godot"
-cd $R/godot-4.3
+cd $R/godot-4.8
 scons platform=ps4 ps4_app=loader target=template_debug debug_symbols=no optimize=size lto=none -j"${JOBS:-$(nproc)}"
 
 echo "== package"
 O=$R/native-output; mkdir -p $O; cd $O
-create-fself -in=$R/godot-4.3/bin/godot.ps4.template_debug.x86_64.elf -out=$O/godot.oelf --eboot $O/eboot.bin --paid 0x3800000000000011 --sdkver 0x05508001
+create-fself -in=$R/godot-4.8/bin/godot.ps4.template_debug.x86_64.elf -out=$O/godot.oelf --eboot $O/eboot.bin --paid 0x3800000000000011 --sdkver 0x05508001
 python3 $E/package_diagnostic.py --flat --demo-pck "$DEMO"

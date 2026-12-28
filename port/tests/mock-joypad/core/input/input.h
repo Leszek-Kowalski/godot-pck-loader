@@ -6,12 +6,18 @@ template <class... A> String vformat(const char *p_format, A...) { return p_form
 inline void print_line(const String &) {}
 #define WARN_PRINT(m) ((void)(m))
 #define ERR_FAIL_COND_MSG(c, m) if (c) { (void)(m); return; }
-enum class JoyButton { SDL_MAX = 21 };
+enum class JoyButton { SDL_MAX = 26 };
 enum class JoyAxis { LEFT_X, LEFT_Y, RIGHT_X, RIGHT_Y, TRIGGER_LEFT, TRIGGER_RIGHT };
 struct Vector2 {
 	float x = 0, y = 0;
 };
 struct Input {
+	struct JoypadFeatures {
+		virtual ~JoypadFeatures() {}
+		virtual bool has_joy_vibration() const { return false; }
+	};
+	bool can_vibrate[8] = {};
+	void set_joy_features(int d, JoypadFeatures *f) { can_vibrate[d] = f->has_joy_vibration(); }
 	struct { float weak = 0, strong = 0, duration = 0; uint64_t started = 0; } vibration[8];
 	Vector2 get_joy_vibration_strength(int d) { return { vibration[d].weak, vibration[d].strong }; }
 	float get_joy_vibration_duration(int d) { return vibration[d].duration; }

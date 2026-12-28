@@ -6,10 +6,11 @@
 #include "psvr_display.h"
 #include "core/os/os.h"
 #include "core/config/project_settings.h"
+#include "core/object/class_db.h"
 #include "core/string/print_string.h"
 #include "servers/rendering/rendering_device.h"
 #include "servers/rendering/renderer_rd/storage_rd/texture_storage.h"
-#include "servers/xr_server.h"
+#include "servers/xr/xr_server.h"
 #include <orbis/GnmDriver.h>
 #include <orbis/Sysmodule.h>
 #include <orbis/UserService.h>
@@ -74,7 +75,7 @@ bool PSVRInterface::initialize()
 {
     if (is_initialized())
         return false;
-    if (!RenderingDevice::get_singleton() || OS::get_singleton()->get_render_thread_mode() == OS::RENDER_SEPARATE_THREAD ||
+    if (!RenderingDevice::get_singleton() || OS::get_singleton()->is_separate_thread_rendering_enabled() ||
         XRServer::get_xr_mode() == XRServer::XRMODE_OFF ||
         (XRServer::get_xr_mode() == XRServer::XRMODE_DEFAULT && !(bool)GLOBAL_GET("xr/shaders/enabled"))) {
         print_error("PSVR requires Vulkan, enabled XR shaders and the single render-thread path.");
@@ -292,6 +293,23 @@ Projection PSVRInterface::get_projection_for_view(uint32_t view, double, double 
     return projection;
 }
 
+TypedArray<Projection> PSVRInterface::get_camera_projections(const StringName &, double aspect, double near, double far)
+{
+    TypedArray<Projection> result;
+    for (uint32_t view = 0; view < 2; ++view)
+        result.push_back(get_projection_for_view(view, aspect, near, far));
+    return result;
+}
+
+TypedArray<Transform3D> PSVRInterface::get_camera_offsets(const StringName &)
+{
+    TypedArray<Transform3D> result;
+    const Transform3D inverse = head_transform.affine_inverse();
+    for (const Transform3D &eye : eye_transform)
+        result.push_back(inverse * eye);
+    return result;
+}
+
 void PSVRInterface::render_failure(const char *message)
 {
     print_error(String("PSVR: ") + message);
@@ -299,7 +317,7 @@ void PSVRInterface::render_failure(const char *message)
     shutdown();
 }
 
-Vector<BlitToScreen> PSVRInterface::post_draw_viewport(RID target, const Rect2 &)
+Vector<RenderingServerTypes::BlitToScreen> PSVRInterface::post_draw_viewport(RID target, const Rect2 &)
 {
     if (!initialized || pending_cleanup)
         return {};

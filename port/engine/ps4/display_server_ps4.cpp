@@ -39,7 +39,7 @@ void DisplayServerPS4::register_driver() {
 }
 
 DisplayServer *DisplayServerPS4::create(const String &p_driver, WindowMode, VSyncMode p_vsync,
-		uint32_t, const Vector2i *, const Vector2i &, int, Context, Error &r_error) {
+		uint32_t, const Vector2i *, const Vector2i &, int, DisplayServerEnums::Context, int64_t, Error &r_error) {
 	r_error = ERR_UNAVAILABLE;
 	ERR_FAIL_COND_V_MSG(p_driver != "vulkan", nullptr, "PS4 requires the native Vulkan rendering driver.");
 	DisplayServerPS4 *server = memnew(DisplayServerPS4(p_vsync, r_error));
@@ -51,6 +51,7 @@ DisplayServer *DisplayServerPS4::create(const String &p_driver, WindowMode, VSyn
 }
 
 DisplayServerPS4::DisplayServerPS4(VSyncMode p_vsync, Error &r_error) {
+	size = Size2i(1920, 1080);
 	// Mesa's existing per-present checkpoint is required for PS-menu suspend/close.
 	r_error = ERR_CANT_CREATE;
 	ERR_FAIL_COND_MSG(setenv("ORBIS_SUBMIT_DONE", "1", 1) != 0, "Cannot enable the required PS4 frame checkpoint.");
@@ -90,7 +91,7 @@ DisplayServerPS4::~DisplayServerPS4() {
 	}
 }
 
-Vector<DisplayServer::WindowID> DisplayServerPS4::get_window_list() const {
+Vector<DisplayServerEnums::WindowID> DisplayServerPS4::get_window_list() const {
 	Vector<WindowID> result;
 	result.push_back(MAIN_WINDOW_ID);
 	return result;
@@ -101,7 +102,7 @@ void DisplayServerPS4::window_set_vsync_mode(VSyncMode p_mode, WindowID p_window
 	context->window_set_vsync_mode(p_window, p_mode);
 }
 
-DisplayServer::VSyncMode DisplayServerPS4::window_get_vsync_mode(WindowID p_window) const {
-	ERR_FAIL_COND_V(p_window != MAIN_WINDOW_ID || !surface_ready, VSYNC_ENABLED);
+DisplayServerEnums::VSyncMode DisplayServerPS4::window_get_vsync_mode(WindowID p_window) const {
+	ERR_FAIL_COND_V(p_window != MAIN_WINDOW_ID || !surface_ready, DisplayServerEnums::VSYNC_ENABLED);
 	return context->window_get_vsync_mode(p_window);
 }

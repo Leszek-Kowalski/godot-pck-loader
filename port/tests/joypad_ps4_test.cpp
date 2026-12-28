@@ -22,6 +22,7 @@ int main() {
 	joypads.initialize();
 	joypads.process();
 	assert(in->connected[0] && in->connected[1] && !in->connected[2]);
+	assert(in->can_vibrate[0] && in->can_vibrate[1]);
 	c.pads[20].buttons = ORBIS_PAD_BUTTON_CROSS;
 	c.pads[10].buttons = ORBIS_PAD_BUTTON_SQUARE;
 	c.pads[10].left_x = 255;

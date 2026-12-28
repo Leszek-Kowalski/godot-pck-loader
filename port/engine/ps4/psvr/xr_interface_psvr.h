@@ -49,9 +49,11 @@ public:
     Transform3D get_camera_transform() override;
     Transform3D get_transform_for_view(uint32_t view, const Transform3D &camera) override;
     Projection get_projection_for_view(uint32_t view, double aspect, double near, double far) override;
+    TypedArray<Projection> get_camera_projections(const StringName &tracker_name, double aspect, double near, double far) override;
+    TypedArray<Transform3D> get_camera_offsets(const StringName &tracker_name) override;
     TrackingStatus get_tracking_status() const override { return tracked ? XR_NORMAL_TRACKING : XR_NOT_TRACKING; }
     void process() override;
-    Vector<BlitToScreen> post_draw_viewport(RID target, const Rect2 &screen) override;
+    Vector<RenderingServerTypes::BlitToScreen> post_draw_viewport(RID target, const Rect2 &screen) override;
     void end_frame() override;
     bool finish() { return shutdown(); }
     ~PSVRInterface();

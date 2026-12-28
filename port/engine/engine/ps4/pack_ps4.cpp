@@ -31,6 +31,10 @@ static uint32_t word(const unsigned char *p_bytes) {
 	return uint32_t(p_bytes[0]) | uint32_t(p_bytes[1]) << 8 | uint32_t(p_bytes[2]) << 16 | uint32_t(p_bytes[3]) << 24;
 }
 
+static uint64_t long_word(const unsigned char *p_bytes) {
+	return uint64_t(word(p_bytes)) | uint64_t(word(p_bytes + 4)) << 32;
+}
+
 PS4PackSelection ps4_select_pack(const std::string &p_games_root, const std::string &p_user_root) {
 	PS4PackSelection result;
 	FILE *config = fopen((p_games_root + "/launch.txt").c_str(), "rb");
@@ -102,19 +106,28 @@ PS4PackSelection ps4_select_pack(const std::string &p_games_root, const std::str
 		result.message = "Cannot read/stat complete selected PCK header; using bundled demo";
 		return result;
 	}
-	if (word(header) == 0x43504447 && (word(header + 4) != 2 || word(header + 8) != 4 || word(header + 12) > 3)) {
-		result.message = "Incompatible pack: Godot " + std::to_string(word(header + 8)) + "." +
-				std::to_string(word(header + 12)) + "." + std::to_string(word(header + 16)) +
-				", PCK v" + std::to_string(word(header + 4)) + "; requires Godot 4.0-4.3/PCK v2. Using bundled demo";
+	const uint32_t version = word(header + 4), major = word(header + 8), minor = word(header + 12), flags = word(header + 20);
+	const bool format_ok = version >= 2 && version <= 4;
+	if (word(header) == 0x43504447 && (!format_ok || major != 4 || minor > 8)) {
+		result.message = "Incompatible pack: Godot " + std::to_string(major) + "." +
+				std::to_string(minor) + "." + std::to_string(word(header + 16)) +
+				", PCK v" + std::to_string(version) + "; requires Godot 4.0-4.8/PCK v2-v4. Using bundled demo";
 		return result;
 	}
 	// shortcut: header preflight only, extend it if damaged-pack diagnostics need more detail.
 	// Godot loads the index/project; PCK scripts are trusted code, not sandboxed.
-	const uint64_t file_base = uint64_t(word(header + 24)) | uint64_t(word(header + 28)) << 32;
-	if (word(header) != 0x43504447 || word(header + 4) != 2 ||
-			word(header + 8) != 4 || word(header + 12) > 3 || (word(header + 20) & ~2U) != 0 || word(header + 96) == 0 ||
-			info.st_size < 100 || file_base > uint64_t(info.st_size) || word(header + 96) > (uint64_t(info.st_size) - 100) / 40) {
-		result.message = "Expected unencrypted Godot 4.0-4.3 PCK v2; using bundled demo";
+	const uint64_t size = info.st_size > 0 ? uint64_t(info.st_size) : 0;
+	bool valid = word(header) == 0x43504447 && size >= 104 && (flags & ~2U) == 0 && long_word(header + 24) <= size;
+	if (valid && version == 2) {
+		// The index follows the header: file count, then at least 40 bytes for each file.
+		valid = word(header + 96) != 0 && word(header + 96) <= (size - 100) / 40;
+	} else if (valid) {
+		// Since v3 the header holds the offset of the index, which usually sits at the end.
+		const uint64_t index = long_word(header + 32);
+		valid = index >= 40 && index <= size - 4;
+	}
+	if (!valid) {
+		result.message = "Expected unencrypted Godot 4.0-4.8 PCK v2-v4; using bundled demo";
 		return result;
 	}
 	const std::string user_dir = p_user_root + "/" + relative;
