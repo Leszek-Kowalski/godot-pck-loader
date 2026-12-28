@@ -13,6 +13,7 @@ This branch builds the loader from Godot **4.8-stable** (`6b1d992`). The older d
 | Packs | Format 4 with the file index at the end | `pack_ps4.cpp` accepts Godot 4.0-4.8 and formats 2 to 4 |
 | Options | Templates refuse `--main-pack` unless built with `disable_path_overrides=no` | `detect.py` sets it; without it an external pack gives a black screen and `Main::setup returned 31` |
 | Files | `FileAccess::exists()` calls `access()`, which fails on the console | `access_ps4.cpp` answers through `stat()` |
+| Pipeline cache | The saved file is longer than its header says, so the next start rejects it | `godot-4.8-pipeline-cache-size.patch` cuts the unused end |
 | Physics | Jolt is part of the engine and refuses unknown platforms | `godot-4.8-jolt-platform.patch` |
 
 The app is `GDOT00048` and installs next to the 4.3 loader. It has separate folders:
