@@ -6,7 +6,7 @@
 
 struct PS4PackSelection {
 	std::string pack = "/app0/eboot.pck";
-	std::string user_dir = "/data/opensaber/godot";
+	std::string user_dir = "/data/godot-4.8-userdata/bundled";
 	std::string message = "No launch.txt selection; using bundled demo";
 	bool external = false;
 };

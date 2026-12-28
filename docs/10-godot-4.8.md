@@ -17,8 +17,8 @@ The app is `GDOT00048` and installs next to the 4.3 loader. It has separate fold
 
 - `/data/godot-4.8-games/launch.txt` names the pack to run,
 - `/data/godot-4.8-userdata/boot.log` tells which pack was chosen and how far the start got,
-- `/data/godot-4.8-userdata/<game>/logs/godot.log` is the engine log.
+- `/data/godot-4.8-userdata/<game>/logs/godot.log` is the engine log, with `bundled` as the game when the pack inside the pkg runs.
 
 The build is the same as before: [tools/container](../tools/container/README.md).
 
-**Status (28 December 2026):** builds and passes the host tests, not run on a console yet. PSVR code has never been run in this version.
+**Status (28 December 2026):** starts and plays a game on a PS4 Pro with firmware 12.00. PSVR

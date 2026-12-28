@@ -47,7 +47,7 @@ int main(int argc, char **argv) {
 	auto select = [&]() { return ps4_select_pack(games.string(), data.string()); };
 	auto fallback = [&]() {
 		auto result = select();
-		assert(!result.external && result.pack == "/app0/eboot.pck" && result.user_dir == "/data/opensaber/godot");
+		assert(!result.external && result.pack == "/app0/eboot.pck" && result.user_dir == "/data/godot-4.8-userdata/bundled");
 	};
 	fallback();
 	write(config, ""); fallback();

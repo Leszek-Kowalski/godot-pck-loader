@@ -23,7 +23,7 @@ protected:
 	bool _check_internal_feature_support(const String &p_feature) override;
 
 public:
-	explicit OS_PS4(const String &p_user_data_dir = "/data/opensaber/godot");
+	explicit OS_PS4(const String &p_user_data_dir = "/data/godot-4.8-userdata/bundled");
 	Error get_entropy(uint8_t *r_buffer, int p_bytes) override;
 	void delay_usec(uint32_t p_usec) const override;
 	// Native GDExtensions stay disabled until DSO loading/lifetimes are implemented.

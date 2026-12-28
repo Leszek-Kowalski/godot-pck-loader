@@ -19,7 +19,8 @@
 int main(int argc, char **argv) {
 	if ((mkdir("/data/opensaber", 0700) != 0 && errno != EEXIST) ||
 			(mkdir("/data/opensaber/godot", 0755) != 0 && errno != EEXIST) ||
-			(mkdir("/data/godot-4.8-userdata", 0755) != 0 && errno != EEXIST)) {
+			(mkdir("/data/godot-4.8-userdata", 0755) != 0 && errno != EEXIST) ||
+			(mkdir("/data/godot-4.8-userdata/bundled", 0755) != 0 && errno != EEXIST)) {
 		perror("Cannot create Godot diagnostics directory");
 		return EXIT_FAILURE;
 	}
