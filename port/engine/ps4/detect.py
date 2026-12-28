@@ -34,6 +34,8 @@ def get_flags():
         "module_openxr_enabled": False,
         "accesskit": False,
         "sdl": False,
+        # The loader starts external packs through --main-pack, which templates refuse by default.
+        "disable_path_overrides": False,
     }
 
 

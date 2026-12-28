@@ -7,6 +7,7 @@ path = Path(__file__).resolve().parents[1] / "engine/ps4/detect.py"
 spec = importlib.util.spec_from_file_location("ps4_detect", path)
 detect = importlib.util.module_from_spec(spec)
 spec.loader.exec_module(detect)
+assert detect.get_flags()["disable_path_overrides"] is False, "The engine would refuse --main-pack and show a black screen"
 
 
 class Env(dict):

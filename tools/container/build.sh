@@ -1,6 +1,6 @@
 #!/bin/bash
 # Builds GDOT00048 from this checkout on ARM64 or x86-64 Linux. See README.md next to this file.
-# These are the steps that produced 01.00, merged into one script for a clean container.
+# These are the steps that produced 01.01, merged into one script for a clean container.
 # Usage: [JOBS=n] build.sh DEMO.pck
 set -euo pipefail
 DEMO="$(realpath "$1")"

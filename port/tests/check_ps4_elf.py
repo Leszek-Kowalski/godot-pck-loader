@@ -39,6 +39,7 @@ if elf_type == 3:
     assert ".symtab" in listing, "FSELF conversion needs the ordinary symbol table"
     undefined = subprocess.check_output(["llvm-nm", "-D", "-u", str(path)], text=True)
     assert not any(line.split()[-1] == "_exit" for line in undefined.splitlines() if line.strip()), "libkernel _exit causes SIGSYS; include the native process exit hook"
+    assert not any(line.split()[-1] == "access" for line in undefined.splitlines() if line.strip()), "libkernel access() misses existing files; include access_ps4.cpp"
     for optional in ("_ZTH", "ZSTD_trace_", "sceKernelInternalMemoryGetAvailableSize"):
         assert optional not in undefined, "Unresolved optional hook would become a false FSELF import"
 print(f"Native ELF checks passed: type {elf_type:#x}, x86_64, {len(loads)} aligned loads, executable entry, TLS and complete BSS ({size} bytes)")
