@@ -13,7 +13,7 @@ import struct
 import subprocess
 import sys
 
-VERSION = "00.17"
+VERSION = "00.18"
 # Match the working native prototype: supports PSVR (bit 14), requires PSVR (bit 26).
 PSVR_ATTRIBUTE = 0x04004000
 CONTENT_ID = "IV0000-GDOT00001_00-GODOTPS4GPU00001"

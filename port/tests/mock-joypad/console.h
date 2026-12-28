@@ -12,6 +12,8 @@ struct FakePad {
 	bool fail_read = false;
 	uint32_t buttons = 0;
 	uint8_t left_x = 128;
+	uint8_t large = 0, small = 0;
+	int commands = 0;
 };
 
 struct FakeConsole {

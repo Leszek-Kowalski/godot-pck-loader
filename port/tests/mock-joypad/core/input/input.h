@@ -1,4 +1,5 @@
 #pragma once
+#include <cstdint>
 #include <string>
 typedef std::string String;
 template <class... A> String vformat(const char *p_format, A...) { return p_format; }
@@ -7,7 +8,14 @@ inline void print_line(const String &) {}
 #define ERR_FAIL_COND_MSG(c, m) if (c) { (void)(m); return; }
 enum class JoyButton { SDL_MAX = 21 };
 enum class JoyAxis { LEFT_X, LEFT_Y, RIGHT_X, RIGHT_Y, TRIGGER_LEFT, TRIGGER_RIGHT };
+struct Vector2 {
+	float x = 0, y = 0;
+};
 struct Input {
+	struct { float weak = 0, strong = 0, duration = 0; uint64_t started = 0; } vibration[8];
+	Vector2 get_joy_vibration_strength(int d) { return { vibration[d].weak, vibration[d].strong }; }
+	float get_joy_vibration_duration(int d) { return vibration[d].duration; }
+	uint64_t get_joy_vibration_timestamp(int d) { return vibration[d].started; }
 	bool connected[8] = {};
 	bool button[8][21] = {};
 	float axis[8][6] = {};

@@ -74,6 +74,7 @@ controller for every logged-in user, so Godot sees joypads 0 to 3.
 - Players can log in, log out and reconnect while the game runs.
 - The console ties each controller to its own user, so every player needs a profile. Local profiles
   should be enough.
+- `Input.start_joy_vibration()` works. The strong motor is the left one, the weak motor the right one.
 - `package_diagnostic.py --flat` builds `GDOT00004` without the PSVR requirement. It installs next to
   the original `GDOT00001`.
 - Building on ARM64 Linux in a container: [tools/container](tools/container/README.md).

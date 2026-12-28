@@ -22,3 +22,10 @@ inline int scePadReadState(int handle, OrbisPadData *data) {
 	data->leftStick.y = data->rightStick.x = data->rightStick.y = 128;
 	return 0;
 }
+inline int scePadSetVibration(int handle, const OrbisPadVibeParam *param) {
+	FakePad &pad = console().pads[console().handles.at(handle)];
+	pad.large = param->lgMotor;
+	pad.small = param->smMotor;
+	pad.commands++;
+	return 0;
+}

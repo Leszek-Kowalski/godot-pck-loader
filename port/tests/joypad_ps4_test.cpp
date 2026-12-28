@@ -65,7 +65,29 @@ int main() {
 	second(joypads);
 	assert(in->connected[0] && in->connected[1] && in->connected[2] && in->connected[3]);
 
+	// Vibration reaches only its own pad, ends on time and is repeated while it lasts.
+	OS *os = OS::get_singleton();
+	in->vibration[2] = { 0.5f, 1.0f, 0.25f, os->now };
+	joypads.process();
+	assert(c.pads[30].large == 255 && c.pads[30].small == 128 && c.pads[20].commands == 0 && c.pads[40].commands == 0);
+	joypads.process();
+	assert(c.pads[30].commands == 1);
+	os->now += 250000;
+	joypads.process();
+	assert(c.pads[30].large == 0 && c.pads[30].small == 0 && c.pads[30].commands == 2);
+	in->vibration[0] = { 0.0f, 0.001f, 0.0f, os->now };
+	joypads.process();
+	assert(c.pads[20].large == 1 && c.pads[20].small == 0 && c.pads[20].commands == 1);
+	second(joypads);
+	assert(c.pads[20].large == 1 && c.pads[20].commands == 2);
+	c.pads[20].connected = false;
+	joypads.process();
+	c.pads[20].connected = true;
+	joypads.process();
+	assert(c.pads[20].commands == 3); // Still wanted after the pad came back.
+
 	joypads.finish();
+	assert(c.pads[20].large == 0); // No pad may keep buzzing after the game.
 	assert(c.open_handles() == 0 && !in->connected[0] && !in->connected[3]);
 
 	// Without a login list the initial user still gets a pad, as before this change.
@@ -74,5 +96,5 @@ int main() {
 	second(single);
 	assert(in->connected[0] && !in->connected[1] && c.open_handles() == 1);
 	single.finish();
-	puts("PS4 joypad PASS: four users, stable devices, late join, logout, reconnect, read and list errors");
+	puts("PS4 joypad PASS: four users, stable devices, late join, logout, reconnect, read and list errors, vibration");
 }

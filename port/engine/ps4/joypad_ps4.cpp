@@ -32,11 +32,16 @@ void JoypadPS4::disconnect(int p_device) {
 		print_line(vformat("PS4 DS4 %d disconnected; input states released.", p_device));
 	}
 	pad.connected = false;
+	pad.rumble = PS4Rumble();
 }
 
 void JoypadPS4::close(int p_device) {
-	disconnect(p_device);
 	Pad &pad = pads[p_device];
+	if (pad.rumble.large || pad.rumble.small) {
+		pad.rumble = PS4Rumble();
+		send_rumble(p_device);
+	}
+	disconnect(p_device);
 	if (pad.handle >= 0) {
 		scePadClose(pad.handle);
 	}
@@ -113,6 +118,29 @@ void JoypadPS4::read(int p_device) {
 	input->joy_axis(p_device, JoyAxis::TRIGGER_RIGHT, ps4_trigger_axis(data.analogButtons.r2));
 }
 
+void JoypadPS4::send_rumble(int p_device) {
+	Pad &pad = pads[p_device];
+	OrbisPadVibeParam param = {};
+	param.lgMotor = pad.rumble.large;
+	param.smMotor = pad.rumble.small;
+	const int rc = scePadSetVibration(pad.handle, &param);
+	if (rc != pad.last_rumble_error) {
+		pad.last_rumble_error = rc;
+		if (rc < 0) {
+			WARN_PRINT(vformat("PS4 DS4 %d vibration failed: %d", p_device, rc));
+		}
+	}
+}
+
+void JoypadPS4::vibrate(int p_device, uint64_t p_now) {
+	Input *input = Input::get_singleton();
+	const Vector2 strength = input->get_joy_vibration_strength(p_device); // x is weak, y is strong.
+	if (pads[p_device].rumble.update(p_now, input->get_joy_vibration_timestamp(p_device),
+				strength.x, strength.y, input->get_joy_vibration_duration(p_device))) {
+		send_rumble(p_device);
+	}
+}
+
 void JoypadPS4::process() {
 	if (!initialized) {
 		return;
@@ -125,6 +153,9 @@ void JoypadPS4::process() {
 	for (int i = 0; i < PS4_MAX_PADS; i++) {
 		if (pads[i].handle >= 0) {
 			read(i);
+		}
+		if (pads[i].connected) {
+			vibrate(i, now);
 		}
 	}
 }
