@@ -11,13 +11,22 @@ enum class JoyAxis { LEFT_X, LEFT_Y, RIGHT_X, RIGHT_Y, TRIGGER_LEFT, TRIGGER_RIG
 struct Vector2 {
 	float x = 0, y = 0;
 };
+struct Color {
+	float r = 0, g = 0, b = 0, a = 1;
+};
 struct Input {
 	struct JoypadFeatures {
 		virtual ~JoypadFeatures() {}
 		virtual bool has_joy_vibration() const { return false; }
+		virtual bool has_joy_light() const { return false; }
+		virtual void set_joy_light(const Color &) {}
 	};
+	JoypadFeatures *features[8] = {};
 	bool can_vibrate[8] = {};
-	void set_joy_features(int d, JoypadFeatures *f) { can_vibrate[d] = f->has_joy_vibration(); }
+	void set_joy_features(int d, JoypadFeatures *f) {
+		features[d] = f;
+		can_vibrate[d] = f->has_joy_vibration();
+	}
 	struct { float weak = 0, strong = 0, duration = 0; uint64_t started = 0; } vibration[8];
 	Vector2 get_joy_vibration_strength(int d) { return { vibration[d].weak, vibration[d].strong }; }
 	float get_joy_vibration_duration(int d) { return vibration[d].duration; }

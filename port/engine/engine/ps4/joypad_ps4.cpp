@@ -44,6 +44,9 @@ void JoypadPS4::close(int p_device) {
 	}
 	disconnect(p_device);
 	if (pad.handle >= 0) {
+		if (pad.features.has_light) {
+			scePadResetLightBar(pad.handle);
+		}
 		scePadClose(pad.handle);
 	}
 	pad = Pad();
@@ -103,7 +106,8 @@ void JoypadPS4::read(int p_device) {
 	Input *input = Input::get_singleton();
 	if (!pad.connected) {
 		input->joy_connection_changed(p_device, true, "Native DualShock 4", PAD_GUID);
-		input->set_joy_features(p_device, &features);
+		input->set_joy_features(p_device, &pad.features);
+		pad.features.light_changed = pad.features.has_light; // A pad that comes back has forgotten its color.
 		pad.connected = true;
 		print_line(vformat("PS4 DS4 connected as Godot joypad %d.", p_device));
 	}
@@ -134,6 +138,20 @@ void JoypadPS4::send_rumble(int p_device) {
 	}
 }
 
+void JoypadPS4::send_light(int p_device) {
+	Pad &pad = pads[p_device];
+	pad.features.light_changed = false;
+	const Color &light = pad.features.light;
+	OrbisPadColor color = { PS4Rumble::level(light.r), PS4Rumble::level(light.g), PS4Rumble::level(light.b), 255 };
+	const int rc = scePadSetLightBar(pad.handle, &color);
+	if (rc != pad.last_light_error) {
+		pad.last_light_error = rc;
+		if (rc < 0) {
+			WARN_PRINT(vformat("PS4 DS4 %d light bar failed: %d", p_device, rc));
+		}
+	}
+}
+
 void JoypadPS4::vibrate(int p_device, uint64_t p_now) {
 	Input *input = Input::get_singleton();
 	const Vector2 strength = input->get_joy_vibration_strength(p_device); // x is weak, y is strong.
@@ -158,6 +176,9 @@ void JoypadPS4::process() {
 		}
 		if (pads[i].connected) {
 			vibrate(i, now);
+			if (pads[i].features.light_changed) {
+				send_light(i);
+			}
 		}
 	}
 }

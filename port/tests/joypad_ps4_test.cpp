@@ -87,7 +87,20 @@ int main() {
 	joypads.process();
 	assert(c.pads[20].commands == 3); // Still wanted after the pad came back.
 
+	// A color reaches only its own pad, survives a reconnect and ends with the game.
+	assert(in->features[0]->has_joy_light() && c.pads[20].light == -1);
+	in->features[0]->set_joy_light({ 1.0f, 0.5f, 0.0f });
+	joypads.process();
+	assert(c.pads[20].light == 0xff8000 && c.pads[30].light == -1 && c.pads[40].light == -1);
+	c.pads[20].connected = false;
+	joypads.process();
+	c.pads[20].light = 0x0000ff; // The console chose its own color for the pad that came back.
+	c.pads[20].connected = true;
+	joypads.process();
+	assert(c.pads[20].light == 0xff8000);
+
 	joypads.finish();
+	assert(c.pads[20].light == -1);
 	assert(c.pads[20].large == 0); // No pad may keep buzzing after the game.
 	assert(c.open_handles() == 0 && !in->connected[0] && !in->connected[3]);
 
@@ -97,5 +110,5 @@ int main() {
 	second(single);
 	assert(in->connected[0] && !in->connected[1] && c.open_handles() == 1);
 	single.finish();
-	puts("PS4 joypad PASS: four users, stable devices, late join, logout, reconnect, read and list errors, vibration");
+	puts("PS4 joypad PASS: four users, stable devices, late join, logout, reconnect, read and list errors, vibration, light bar");
 }

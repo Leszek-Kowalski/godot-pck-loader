@@ -9,13 +9,23 @@
 // One DualShock 4 per logged-in user, up to four. Godot device = slot.
 class JoypadPS4 {
 	struct Features : public Input::JoypadFeatures {
+		Color light; // Linear, as the engine passes it.
+		bool has_light = false; // Until a game asks, the pad keeps the color chosen by the console.
+		bool light_changed = false;
+
 		bool has_joy_vibration() const override { return true; }
+		bool has_joy_light() const override { return true; }
+		void set_joy_light(const Color &p_color) override {
+			light = p_color;
+			has_light = light_changed = true;
+		}
 	};
-	Features features;
 	struct Pad {
 		int handle = -1;
 		int last_open_error = 0;
 		int last_rumble_error = 0;
+		int last_light_error = 0;
+		Features features;
 		PS4Rumble rumble;
 		bool connected = false;
 	};
@@ -29,6 +39,7 @@ class JoypadPS4 {
 	void read(int p_device);
 	void vibrate(int p_device, uint64_t p_now);
 	void send_rumble(int p_device);
+	void send_light(int p_device);
 	void disconnect(int p_device);
 	void close(int p_device);
 

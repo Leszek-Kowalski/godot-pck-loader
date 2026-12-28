@@ -14,6 +14,7 @@ struct FakePad {
 	uint8_t left_x = 128;
 	uint8_t large = 0, small = 0;
 	int commands = 0;
+	int light = -1; // RGB set by the game, or -1 for the console's own color.
 };
 
 struct FakeConsole {

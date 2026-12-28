@@ -7,7 +7,7 @@ This branch builds the loader from Godot **4.8-stable** (`6b1d992`). The older d
 |---|---|---|
 | Display server | Enums moved to `DisplayServerEnums`, headers to `servers/display/`, a parent window argument | `display_server_ps4.*` |
 | OS | `get_user_data_dir()` takes the directory from the project | `os_ps4.h` |
-| Input | More buttons in `JoyButton`, `JoypadFeatures` tells the game what a pad can do | `joypad_ps4.*` reports vibration |
+| Input | More buttons in `JoyButton`, `JoypadFeatures` tells the game what a pad can do | `joypad_ps4.*` reports vibration and the light bar, so `Input.set_joy_light()` works |
 | Audio | `AudioDriver` has its own header | `audio_driver_ps4.h` |
 | XR | Camera projections and offsets, `RenderingServerTypes::BlitToScreen` | `psvr/xr_interface_psvr.*`, compiled only |
 | Packs | Format 4 with the file index at the end | `pack_ps4.cpp` accepts Godot 4.0-4.8 and formats 2 to 4 |
