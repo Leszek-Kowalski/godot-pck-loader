@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: MIT
+#include "capped_log_ps4.h"
 #include "os_ps4.h"
 #include "pack_ps4.h"
+#include "core/io/logger.h"
+#include "core/os/mutex.h"
 #include "main/main.h"
 #ifdef VULKAN_ENABLED
 #include "psvr/xr_interface_psvr.h"
@@ -15,6 +18,21 @@
 #include <string.h>
 #include <vector>
 
+class CappedFileLogger : public Logger {
+	PS4CappedLog log;
+	Mutex mutex;
+
+public:
+	explicit CappedFileLogger(const std::string &p_path) :
+			log(p_path) {}
+	void logv(const char *p_format, va_list p_list, bool p_err) override {
+		if (should_log(p_err)) {
+			MutexLock lock(mutex);
+			log.write(p_format, p_list);
+		}
+	}
+};
+
 int main(int argc, char **argv) {
 	if ((mkdir("/data/opensaber", 0700) != 0 && errno != EEXIST) ||
 			(mkdir("/data/opensaber/godot", 0755) != 0 && errno != EEXIST)) {
@@ -26,12 +44,11 @@ int main(int argc, char **argv) {
 	if (mode_result != 0) {
 		fprintf(stderr, "Cannot enable FTP log access: 0x%x\n", mode_result);
 	}
-	// Bootstrap stages only; engine/script diagnostics use Godot's rotated file logger.
-	// shortcut: boot.log is append-only, bound its size before repeated unattended console tests.
+	// Bootstrap stages only; engine/script diagnostics of external packs go to a log of limited size.
 #ifdef PS4_STANDALONE_GAME
-	FILE *boot = fopen("/data/opensaber/godot/opensaber-boot.log", "a");
+	FILE *boot = ps4_open_boot_log("/data/opensaber/godot/opensaber-boot.log");
 #else
-	FILE *boot = fopen("/data/opensaber/godot/boot.log", "a");
+	FILE *boot = ps4_open_boot_log("/data/opensaber/godot/boot.log");
 #endif
 	if (!boot) {
 		perror("Cannot open Godot bootstrap log");
@@ -60,13 +77,9 @@ int main(int argc, char **argv) {
 	}
 #endif
 	char pack_option[] = "--main-pack";
-	char log_option[] = "--log-file";
-	std::string log_path = selected.user_dir + "/logs/godot.log";
 	if (selected.external) {
 		arguments.push_back(pack_option);
 		arguments.push_back(selected.pack.data());
-		arguments.push_back(log_option);
-		arguments.push_back(log_path.data());
 	}
 	fprintf(boot, "PCK: %s; path=%s; userdata=%s\n", explicit_pack ? "Explicit CLI pack" : selected.message.c_str(),
 			explicit_pack ? "(explicit --main-pack)" : selected.pack.c_str(), selected.user_dir.c_str());
@@ -78,6 +91,12 @@ int main(int argc, char **argv) {
 	}
 #endif
 	OS_PS4 os(String::utf8(selected.user_dir.c_str()));
+	if (selected.external) {
+		// Instead of --log-file, whose log has no limit: an error in every frame would fill the disk.
+		const std::string folder = selected.user_dir + "/logs";
+		mkdir(folder.c_str(), 0755);
+		os.add_logger(memnew(CappedFileLogger(folder + "/godot.log")));
+	}
 	const char *executable = argc > 0 && argv && argv[0] ? argv[0] : "/app0/eboot.bin";
 	Error err = Main::setup(executable, (int)arguments.size(), arguments.data());
 	fprintf(boot, "Main::setup returned %d\n", (int)err);
