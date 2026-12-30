@@ -29,7 +29,7 @@ by memory.)
 | Project PCK | `/data/godot-games/<Name>/<Name>.pck` |
 | Selector | `/data/godot-games/launch.txt` |
 | Per-project save/user data | `/data/godot-userdata/<Name>/<Name>.pck/` (i.e. `<root>/<launch relative path>`) |
-| Engine/Godot log | `<user dir>/logs/godot.log` |
+| Engine/Godot log | `<user dir>/logs/godot.log`, at most 1 MB; the run before is in `godot-previous.log` |
 | Bootstrap log | `/data/opensaber/godot/boot.log` (loader) / `opensaber-boot.log` (standalone) |
 
 The user dir is derived from the **relative launch path**, which is why the same PCK copied

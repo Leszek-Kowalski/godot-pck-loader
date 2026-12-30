@@ -18,9 +18,13 @@ This branch builds the loader from Godot **4.8-stable** (`6b1d992`). The older d
 
 The app is `GDOT00048` and installs next to the 4.3 loader. It has separate folders:
 
-- `/data/godot-4.8-games/launch.txt` names the pack to run,
+- `/data/godot-4.8-games/launch.txt` names the pack to run. Without that file the loader reads `/data/godot-games/launch.txt`, so one pack can serve both loaders (see below),
 - `/data/godot-4.8-userdata/boot.log` tells which pack was chosen and how far the start got,
 - `/data/godot-4.8-userdata/<game>/logs/godot.log` is the engine log, with `bundled` as the game when the pack inside the pkg runs.
+
+`boot.log` starts again when it is over 256 KB. `godot.log` stops at 1 MB, and the log of the run before is kept as `godot-previous.log`.
+
+**One pack for 4.3 and 4.8.** Export it with Godot 4.3, because that loader accepts only format 2. Export scripts as text (`script_export_mode=0`), because each version has its own compiled form. Before exporting, add `"is_abstract": false` and `"is_tool": false` to every entry of `.godot/global_script_class_cache.cfg`, or 4.8 skips all named classes.
 
 The build is the same as before: [tools/container](../tools/container/README.md).
 

@@ -13,7 +13,7 @@ import struct
 import subprocess
 import sys
 
-VERSION = "01.03"
+VERSION = "01.04"
 GODOT = "godot-4.8"
 # Match the working native prototype: supports PSVR (bit 14), requires PSVR (bit 26).
 PSVR_ATTRIBUTE = 0x04004000
