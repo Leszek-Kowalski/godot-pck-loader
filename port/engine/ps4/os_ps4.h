@@ -40,6 +40,7 @@ public:
 	String get_user_data_dir() const override { return user_data_dir; }
 	MainLoop *get_main_loop() const override { return main_loop; }
 	void run();
+	using OS::add_logger; // Protected in Godot 4.3.
 };
 
 #endif
