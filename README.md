@@ -75,6 +75,7 @@ controller for every logged-in user, so Godot sees joypads 0 to 3.
 - The console ties each controller to its own user, so every player needs a profile. Local profiles
   should be enough.
 - `Input.start_joy_vibration()` works. The strong motor is the left one, the weak motor the right one.
+- `Engine.get_singleton("PS4Pads").set_joy_light(device, color)` sets the light bar, because Godot 4.3 has no `Input.set_joy_light()` yet. Without it the pads keep the colors of the console.
 - `package_diagnostic.py --flat` builds `GDOT00004` without the PSVR requirement. It installs next to
   the original `GDOT00001`.
 - Building on ARM64 Linux in a container: [tools/container](tools/container/README.md).

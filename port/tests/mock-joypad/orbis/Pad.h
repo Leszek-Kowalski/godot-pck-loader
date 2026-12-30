@@ -29,3 +29,11 @@ inline int scePadSetVibration(int handle, const OrbisPadVibeParam *param) {
 	pad.commands++;
 	return 0;
 }
+inline int scePadSetLightBar(int handle, OrbisPadColor *color) {
+	console().pads[console().handles.at(handle)].light = color->r << 16 | color->g << 8 | color->b;
+	return 0;
+}
+inline int scePadResetLightBar(int handle) {
+	console().pads[console().handles.at(handle)].light = -1;
+	return 0;
+}

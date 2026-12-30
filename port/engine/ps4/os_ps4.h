@@ -5,18 +5,20 @@
 #include "drivers/unix/os_unix.h"
 #include "audio_driver_ps4.h"
 #include "joypad_ps4.h"
+#include "ps4_pads.h"
 
 // Native PS4 services; Vulkan/VideoOut is registered when enabled.
 class OS_PS4 : public OS_Unix {
 	MainLoop *main_loop = nullptr;
 	AudioDriverPS4 audio_driver;
 	JoypadPS4 joypads;
+	PS4Pads *pads_api = nullptr;
 	String user_data_dir;
 	bool random_ready = false;
 
 protected:
 	void initialize() override;
-	void initialize_joypads() override { joypads.initialize(); }
+	void initialize_joypads() override;
 	void finalize() override;
 	void set_main_loop(MainLoop *p_main_loop) override;
 	void delete_main_loop() override;

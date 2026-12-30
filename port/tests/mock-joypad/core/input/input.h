@@ -11,6 +11,9 @@ enum class JoyAxis { LEFT_X, LEFT_Y, RIGHT_X, RIGHT_Y, TRIGGER_LEFT, TRIGGER_RIG
 struct Vector2 {
 	float x = 0, y = 0;
 };
+struct Color {
+	float r = 0, g = 0, b = 0, a = 1;
+};
 struct Input {
 	struct { float weak = 0, strong = 0, duration = 0; uint64_t started = 0; } vibration[8];
 	Vector2 get_joy_vibration_strength(int d) { return { vibration[d].weak, vibration[d].strong }; }

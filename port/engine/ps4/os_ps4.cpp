@@ -7,6 +7,7 @@
 #include <orbis/SystemService.h>
 #include <stdlib.h>
 #include "main/main.h"
+#include "core/config/engine.h"
 #include "core/os/main_loop.h"
 #include "servers/display_server.h"
 #ifdef VULKAN_ENABLED
@@ -79,7 +80,18 @@ void OS_PS4::initialize() {
 	}
 }
 
+void OS_PS4::initialize_joypads() {
+	joypads.initialize();
+	GDREGISTER_ABSTRACT_CLASS(PS4Pads);
+	pads_api = memnew(PS4Pads(&joypads));
+	Engine::get_singleton()->add_singleton(Engine::Singleton("PS4Pads", pads_api));
+}
+
 void OS_PS4::finalize() {
+	if (pads_api) {
+		memdelete(pads_api);
+		pads_api = nullptr;
+	}
 	joypads.finish();
 	delete_main_loop();
 }
