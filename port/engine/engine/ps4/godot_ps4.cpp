@@ -76,10 +76,7 @@ int main(int argc, char **argv) {
 	}
 #else
 	if (!explicit_pack) {
-		// A pack only for this version comes first. Without a launch.txt of its own it shares the folder with the 4.3 loader.
-		struct stat launch = {};
-		const bool own = stat("/data/godot-4.8-games/launch.txt", &launch) == 0;
-		selected = ps4_select_pack(own ? "/data/godot-4.8-games" : "/data/godot-games", "/data/godot-4.8-userdata");
+		selected = ps4_select_pack("/data/godot-4.8-games", "/data/godot-4.8-userdata");
 	}
 #endif
 	char pack_option[] = "--main-pack";
